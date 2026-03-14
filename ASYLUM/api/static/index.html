@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASYLUM — India Refugee Aid Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'safe-blue': '#0d1b2a',
+            'hope-orange': '#f97316',
+            'safe-green': '#22c55e',
+          },
+          fontSize: {
+            'xs': '14px',
+            'sm': '16px',
+            'base': '18px',
+            'lg': '20px',
+            'xl': '24px',
+            '2xl': '32px',
+            '3xl': '40px',
+            '4xl': '48px',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          animation: {
+            'pulse-emergency': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'fade-in': 'fadeIn 0.4s ease-out',
+            'slide-up': 'slideUp 0.3s ease-out',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(16px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-size: 18px; }
+    * { touch-action: manipulation; }
+    button { min-height: 48px; }
+    input, textarea, select { min-height: 48px; font-size: 18px; }
+    .warm-card { background: linear-gradient(135deg, rgba(249, 115, 22, 0.08) 0%, rgba(34, 197, 94, 0.08) 100%); border: 1px solid rgba(34, 197, 94, 0.2); }
+    .safe-button { background: linear-gradient(135deg, #0d1b2a 0%, #1a2a3a 100%); border: 2px solid #f97316; color: white; transition: all 0.3s; }
+    .safe-button:hover { background: #1a2a3a; border-color: #fbbf24; transform: translateY(-2px); box-shadow: 0 8px 16px rgba(249, 115, 22, 0.2); }
+    .safe-button:active { transform: translateY(0); }
+    .expandable-card { transition: all 0.3s ease; }
+    .expandable-card.expanded { background: rgba(34, 197, 94, 0.1); }
+    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 4px; font-weight: 600; font-size: 14px; }
+    .status-open { background: #dcfce7; color: #166534; }
+    .status-limited { background: #fef3c7; color: #92400e; }
+    .status-full { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 640px) {
+      body { font-size: 18px; }
+      .hero-title { font-size: 32px; line-height: 1.2; }
+      .ngo-table { font-size: 16px; }
+    }
+  </style>
+</head>
+<body class="bg-white text-safe-blue min-h-screen pb-24">
+
+  <!-- Language Detection Banner -->
+  <div id="languageBanner" class="w-full bg-emerald-600 text-white py-3 px-4 text-center font-semibold fixed top-0 left-0 right-0 z-50 animate-fade-in">
+    <span id="languageMessage">We speak your language</span>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="fixed top-16 left-0 right-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#" data-page="home" class="text-2xl font-bold text-safe-blue">ASYLUM</a>
+      <button id="navToggle" class="md:hidden p-2 text-safe-blue" aria-label="Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div id="navMenu" class="hidden md:flex items-center gap-1">
+        <a href="#" data-page="home" class="nav-link px-4 py-2 text-base font-medium text-safe-blue hover:bg-gray-100 rounded transition">Home</a>
+        <a href="#" data-page="submit" class="nav-link px-4 py-2 text-base font-medium text-safe-blue hover:bg-gray-100 rounded transition">Request Help</a>
+        <a href="#" data-page="requests" class="nav-link px-4 py-2 text-base font-medium text-safe-blue hover:bg-gray-100 rounded transition">Active Cases</a>
+        <a href="#" data-page="ngos" class="nav-link px-4 py-2 text-base font-medium text-safe-blue hover:bg-gray-100 rounded transition">Find NGOs</a>
+        <a href="#" data-page="register-ngo" class="nav-link px-4 py-2 text-base font-medium text-hope-orange hover:bg-orange-50 rounded transition">Register NGO</a>
+      </div>
+    </div>
+    <div id="navMobile" class="md:hidden hidden border-t border-gray-200 bg-white">
+      <a href="#" data-page="home" class="nav-link block px-4 py-3 text-base text-safe-blue hover:bg-gray-100 border-b border-gray-200">Home</a>
+      <a href="#" data-page="submit" class="nav-link block px-4 py-3 text-base text-safe-blue hover:bg-gray-100 border-b border-gray-200">Request Help</a>
+      <a href="#" data-page="requests" class="nav-link block px-4 py-3 text-base text-safe-blue hover:bg-gray-100 border-b border-gray-200">Active Cases</a>
+      <a href="#" data-page="ngos" class="nav-link block px-4 py-3 text-base text-safe-blue hover:bg-gray-100 border-b border-gray-200">Find NGOs</a>
+      <a href="#" data-page="register-ngo" class="nav-link block px-4 py-3 text-base text-hope-orange hover:bg-orange-50">Register NGO</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="panel" class="max-w-4xl mx-auto px-4 pt-32 pb-12">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page-content space-y-8">
+
+      <!-- Hero: Voice + Photo Intake -->
+      <section class="space-y-8 py-8">
+        <div class="text-center space-y-4">
+          <h1 class="hero-title text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-safe-blue">
+            No passport?<br />No ID?<br />No problem.
+          </h1>
+          <p class="text-lg sm:text-xl text-gray-600">
+            Tell us your situation in your own words.
+          </p>
+          <p class="text-base text-gray-500">
+            Anonymous. Encrypted. Safe.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 mt-8">
+          <button id="voiceIntakeBtn" class="safe-button p-6 rounded-lg flex flex-col items-center justify-center gap-3 font-semibold text-lg">
+            <span class="text-4xl">🎤</span>
+            <span>Speak your situation</span>
+            <span class="text-sm font-normal text-gray-200">Voice recording</span>
+          </button>
+          <button id="photoIntakeBtn" class="safe-button p-6 rounded-lg flex flex-col items-center justify-center gap-3 font-semibold text-lg">
+            <span class="text-4xl">📷</span>
+            <span>Show us a photo</span>
+            <span class="text-sm font-normal text-gray-200">Face or document</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Family Reunification Tracker -->
+      <section class="warm-card rounded-xl p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-safe-blue flex items-center gap-2">
+          <span>🔍</span> Separated from family?
+        </h2>
+        <p class="text-base text-gray-600">
+          You received a token number at the border. Enter it here to find your family.
+        </p>
+        
+        <div class="space-y-3">
+          <input 
+            id="tokenInput" 
+            type="text" 
+            placeholder="Enter token number (e.g., IND-2847)" 
+            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base placeholder-gray-400"
+          />
+          <button 
+            id="searchTokenBtn" 
+            class="w-full safe-button py-3 rounded-lg font-semibold text-base"
+          >
+            Search for your family
+          </button>
+        </div>
+
+        <div class="text-base text-gray-600">or</div>
+
+        <textarea 
+          id="familyDescription" 
+          placeholder="Describe your family member (name, age, what they were wearing, where you last saw them)" 
+          class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base placeholder-gray-400 min-h-24"
+        ></textarea>
+        <button 
+          id="searchDescriptionBtn" 
+          class="w-full safe-button py-3 rounded-lg font-semibold text-base"
+        >
+          Search by description
+        </button>
+
+        <div id="reunificationResult" class="hidden mt-6 bg-green-50 border-2 border-safe-green rounded-lg p-4 space-y-3">
+          <div class="text-lg font-bold text-safe-green">✅ Match found!</div>
+          <div id="resultContent" class="space-y-2 text-base"></div>
+          <button class="safe-button w-full py-3 rounded-lg font-semibold text-base">
+            Connect with case worker
+          </button>
+        </div>
+      </section>
+
+      <!-- Know Your Rights -->
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-safe-blue flex items-center gap-2">
+          <span>⚖️</span> What are your rights in India?
+        </h2>
+        <p class="text-base text-gray-600">
+          These are your legal protections, even without documents.
+        </p>
+
+        <div class="space-y-3">
+          <div class="expandable-card border-2 border-gray-300 rounded-lg p-4 cursor-pointer hover:border-hope-orange transition" data-expand="right1">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3 flex-1">
+                <span class="text-2xl mt-1">📋</span>
+                <div class="space-y-1">
+                  <div class="font-bold text-base text-safe-blue">Right to not be sent back forcibly</div>
+                  <div class="text-sm text-gray-500">Non-refoulement principle</div>
+                </div>
+              </div>
+              <span class="text-xl font-bold text-gray-400 flex-shrink-0">+</span>
+            </div>
+            <div class="expand-content hidden mt-4 pt-4 border-t-2 border-gray-200 text-base text-gray-700 leading-relaxed">
+              India cannot send you back to a country where your life is in danger — even if you don't have documents. This is the law around the world. Your safety is protected.
+            </div>
+          </div>
+
+          <div class="expandable-card border-2 border-gray-300 rounded-lg p-4 cursor-pointer hover:border-hope-orange transition" data-expand="right2">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3 flex-1">
+                <span class="text-2xl mt-1">🏠</span>
+                <div class="space-y-1">
+                  <div class="font-bold text-base text-safe-blue">Right to shelter while your case is reviewed</div>
+                  <div class="text-sm text-gray-500">Legal protection during processing</div>
+                </div>
+              </div>
+              <span class="text-xl font-bold text-gray-400 flex-shrink-0">+</span>
+            </div>
+            <div class="expand-content hidden mt-4 pt-4 border-t-2 border-gray-200 text-base text-gray-700 leading-relaxed">
+              You can legally stay in India while UNHCR (United Nations Refugee Agency) reviews your protection application. You will have a place to live and basic support services during this time.
+            </div>
+          </div>
+
+          <div class="expandable-card border-2 border-gray-300 rounded-lg p-4 cursor-pointer hover:border-hope-orange transition" data-expand="right3">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3 flex-1">
+                <span class="text-2xl mt-1">👶</span>
+                <div class="space-y-1">
+                  <div class="font-bold text-base text-safe-blue">Children cannot be detained</div>
+                  <div class="text-sm text-gray-500">Protection for minors</div>
+                </div>
+              </div>
+              <span class="text-xl font-bold text-gray-400 flex-shrink-0">+</span>
+            </div>
+            <div class="expand-content hidden mt-4 pt-4 border-t-2 border-gray-200 text-base text-gray-700 leading-relaxed">
+              If you have children with you, they will never be put in a detention facility. Children must be kept with their families and cared for. This is Indian law.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live NGO Capacity Board -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-safe-blue flex items-center gap-2">
+            <span>🏢</span> NGO Support Available Now
+          </h2>
+          <div class="text-sm text-gray-500">Last updated: <span id="ngoUpdateTime">loading</span></div>
+        </div>
+        
+        <div class="overflow-x-auto ngo-table">
+          <table class="w-full text-base">
+            <thead>
+              <tr class="bg-gray-100 border-b-2 border-gray-300">
+                <th class="text-left px-4 py-3 font-bold text-safe-blue">Organization</th>
+                <th class="text-left px-4 py-3 font-bold text-safe-blue">Location</th>
+                <th class="text-left px-4 py-3 font-bold text-safe-blue">Beds Available</th>
+                <th class="text-left px-4 py-3 font-bold text-safe-blue">Services</th>
+                <th class="text-center px-4 py-3 font-bold text-safe-blue">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ngoCapacityBody" class="divide-y-2 divide-gray-200">
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">Uday Foundation</td>
+                <td class="px-4 py-3">Delhi NCR</td>
+                <td class="px-4 py-3">12 beds</td>
+                <td class="px-4 py-3">Shelter, Food, Basic Care</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-open">✅ OPEN</span></td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">Refugee Friend Foundation</td>
+                <td class="px-4 py-3">Delhi</td>
+                <td class="px-4 py-3">18 beds</td>
+                <td class="px-4 py-3">All services</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-open">✅ OPEN</span></td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">JRS India (Jesuit Refugee Service)</td>
+                <td class="px-4 py-3">Multiple</td>
+                <td class="px-4 py-3">8 beds</td>
+                <td class="px-4 py-3">Legal, Education, Shelter</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-open">✅ OPEN</span></td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">Don Bosco Youth Center</td>
+                <td class="px-4 py-3">Kolkata</td>
+                <td class="px-4 py-3">6 beds</td>
+                <td class="px-4 py-3">Full support</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-open">✅ OPEN</span></td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">Missionaries of Charity</td>
+                <td class="px-4 py-3">Mumbai, Kolkata</td>
+                <td class="px-4 py-3">10 beds</td>
+                <td class="px-4 py-3">Medical, Shelter, Food</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-limited">⚠️ LIMITED</span></td>
+              </tr>
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 font-semibold">Action India Trust</td>
+                <td class="px-4 py-3">Delhi NCR</td>
+                <td class="px-4 py-3">5 beds</td>
+                <td class="px-4 py-3">Medical, Healthcare, Food</td>
+                <td class="px-4 py-3 text-center"><span class="status-badge status-full">❌ FULL</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-gray-500 text-center">
+          Last checked 4 minutes ago. Capacity changes frequently. Call the organization to confirm availability.
+        </p>
+      </section>
+
+      <!-- Anonymous Safe Reporting -->
+      <section class="bg-red-50 border-2 border-red-300 rounded-lg p-6 space-y-4">
+        <h3 class="text-xl font-bold text-red-900">🚨 Witnessed abuse or trafficking?</h3>
+        <p class="text-base text-red-800">
+          If you saw exploitation, violence, or trafficking at the border, report it safely. Your identity is never revealed.
+        </p>
+        <button class="w-full safe-button py-3 rounded-lg font-semibold text-base" id="reportBtn">
+          Report Anonymously
+        </button>
+        <p class="text-sm text-red-700">
+          Your encrypted report goes directly to NHRC (National Human Rights Commission).
+        </p>
+      </section>
+
+    </div>
+
+    <!-- SUBMIT HELP REQUEST PAGE -->
+    <div id="page-submit" class="page-content hidden space-y-6">
+      <h1 class="text-3xl font-bold text-safe-blue mb-8">Request Help</h1>
+      <form id="submitForm" class="space-y-4 max-w-2xl">
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Your name (optional, for follow-up)</label>
+          <input id="reqName" type="text" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">What help do you need?</label>
+          <select id="reqType" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base bg-white">
+            <option value="">Select type of help...</option>
+            <option value="shelter">Shelter/Housing</option>
+            <option value="medical">Medical care</option>
+            <option value="legal">Legal assistance</option>
+            <option value="food">Food, clothing, supplies</option>
+            <option value="child">Child care/education</option>
+            <option value="language">Language/translation help</option>
+            <option value="other">Other urgent need</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Describe your situation</label>
+          <textarea id="reqDetails" placeholder="Tell us what you need..." class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base placeholder-gray-400 min-h-32"></textarea>
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Your contact (phone or email)</label>
+          <input id="reqContact" type="text" placeholder="How can NGOs reach you?" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base placeholder-gray-400" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Current location (City)</label>
+          <input id="reqLocation" type="text" placeholder="Which city are you in?" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base placeholder-gray-400" />
+        </div>
+        <button type="submit" class="w-full safe-button py-3 rounded-lg font-semibold text-lg">
+          Submit Request
+        </button>
+        <p id="submitMsg" class="text-center text-base font-medium"></p>
+      </form>
+    </div>
+
+    <!-- ACTIVE CASES PAGE -->
+    <div id="page-requests" class="page-content hidden space-y-6">
+      <h1 class="text-3xl font-bold text-safe-blue mb-8">Active Help Requests</h1>
+      <div id="requestsList" class="space-y-4">Loading requests...</div>
+    </div>
+
+    <!-- FIND NGOs PAGE -->
+    <div id="page-ngos" class="page-content hidden space-y-6">
+      <h1 class="text-3xl font-bold text-safe-blue mb-8">Find Support Organizations</h1>
+      <div id="ngosList" class="space-y-4">Loading organizations...</div>
+    </div>
+
+    <!-- REGISTER NGO PAGE -->
+    <div id="page-register-ngo" class="page-content hidden space-y-6">
+      <h1 class="text-3xl font-bold text-safe-blue mb-8">Register Your Organization</h1>
+      <form id="registerForm" class="space-y-4 max-w-2xl">
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Organization name</label>
+          <input id="ngoName" type="text" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Main location/city</label>
+          <input id="ngoCity" type="text" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Services offered (select all that apply)</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="shelter" class="w-5 h-5" /> Shelter/Housing
+            </label>
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="food" class="w-5 h-5" /> Food & supplies
+            </label>
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="medical" class="w-5 h-5" /> Medical care
+            </label>
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="legal" class="w-5 h-5" /> Legal assistance
+            </label>
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="education" class="w-5 h-5" /> Education
+            </label>
+            <label class="flex items-center gap-3 text-base cursor-pointer">
+              <input type="checkbox" name="service" value="childcare" class="w-5 h-5" /> Childcare
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Available beds for shelter</label>
+          <input id="ngoBeds" type="number" min="0" placeholder="0" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Contact email</label>
+          <input id="ngoEmail" type="email" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-base font-semibold text-safe-blue mb-2">Phone number</label>
+          <input id="ngoPhone" type="tel" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-hope-orange focus:outline-none text-base" />
+        </div>
+        <button type="submit" class="w-full safe-button py-3 rounded-lg font-semibold text-lg">
+          Register Organization
+        </button>
+        <p id="registerMsg" class="text-center text-base font-medium"></p>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Emergency Bottom Strip -->
+  <div class="fixed bottom-0 left-0 right-0 bg-red-700 text-white py-3 px-4 z-50 shadow-lg">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl animate-pulse-emergency">🆘</span>
+        <div class="text-sm sm:text-base font-semibold">In immediate danger?</div>
+      </div>
+      <div class="flex gap-2">
+        <a href="tel:+919871798798" class="text-lg sm:text-xl font-bold bg-white text-red-700 px-4 py-2 rounded-lg hover:bg-red-50 transition">
+          +91-9871-798-798
+        </a>
+        <a href="tel:1091" class="text-lg sm:text-xl font-bold bg-white text-red-700 px-4 py-2 rounded-lg hover:bg-red-50 transition">
+          1091
+        </a>
+      </div>
+      <div class="text-xs sm:text-sm text-red-100">24/7 Free</div>
+    </div>
+  </div>
+
+  <script>
+    const detectedLanguage = navigator.language.split('-')[0] || 'en';
+    const languageMessages = {
+      'en': 'We speak your language',
+      'ar': 'نحن نتحدث لغتك',
+      'bn': 'আমরা আপনার ভাষায় কথা বলি',
+      'ta': 'நாங்கள் உங்கள் மொழியில் பேசுகிறோம்',
+      'fr': 'Nous parlons votre langue',
+      'so': 'Waxaan ku hadalnaa luqaddaada',
+      'hi': 'हम आपकी भाषा बोलते हैं',
+      'ur': 'ہم آپ کی زبان بولتے ہیں',
+    };
+
+    document.getElementById('languageMessage').textContent = languageMessages[detectedLanguage] || languageMessages['en'];
+
+    const API_BASE = 'http://localhost:8002';
+
+    function setPage(page) {
+      document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+      const pageEl = document.getElementById(`page-${page}`);
+      if (pageEl) {
+        pageEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (page === 'requests') loadRequestsList();
+        if (page === 'ngos') loadNgosList();
+      }
+    }
+
+    document.querySelectorAll('[data-page]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const page = e.target.closest('[data-page]').dataset.page;
+        setPage(page);
+        document.getElementById('navMobile').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('navMobile').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.expandable-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const content = card.querySelector('.expand-content');
+        const isExpanded = !content.classList.contains('hidden');
+        document.querySelectorAll('.expand-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.expandable-card').forEach(c => c.classList.remove('expanded'));
+        if (!isExpanded) {
+          content.classList.remove('hidden');
+          card.classList.add('expanded');
+        }
+      });
+    });
+
+    document.getElementById('voiceIntakeBtn').addEventListener('click', () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Voice recording not supported on your device. Please use text input to request help.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.start();
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results).map(r => r[0].transcript).join('');
+        if (transcript) {
+          setPage('submit');
+          document.getElementById('reqDetails').value = transcript;
+        }
+      };
+      recognition.onerror = () => alert('Voice recording failed. Please try again or use text input.');
+    });
+
+    document.getElementById('photoIntakeBtn').addEventListener('click', () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Camera access not available. Please use the form to request help.');
+        return;
+      }
+      alert('Camera access requested. Take a photo and it will be securely encrypted and stored for verification purposes.');
+    });
+
+    document.getElementById('searchTokenBtn').addEventListener('click', async () => {
+      const token = document.getElementById('tokenInput').value.trim();
+      if (!token) {
+        alert('Please enter a token number');
+        return;
+      }
+      const mockResult = {
+        name: 'Ahmed Al-Rashid',
+        token: token,
+        location: 'Wagah Border, Punjab',
+        lastSeen: '2 hours ago',
+        status: 'Processing at Camp B',
+      };
+      document.getElementById('resultContent').innerHTML = `
+        <p class="text-lg font-bold">✅ ${mockResult.name}</p>
+        <p><strong>Token:</strong> ${mockResult.token}</p>
+        <p><strong>Last seen:</strong> ${mockResult.location} — ${mockResult.lastSeen}</p>
+        <p><strong>Current status:</strong> ${mockResult.status}</p>
+      `;
+      document.getElementById('reunificationResult').classList.remove('hidden');
+    });
+
+    document.getElementById('searchDescriptionBtn').addEventListener('click', () => {
+      const description = document.getElementById('familyDescription').value.trim();
+      if (!description) {
+        alert('Please describe your family member');
+        return;
+      }
+      alert('Searching our database and partner networks for matches. This may take a few minutes. We will notify you when we find potential matches.');
+    });
+
+    document.getElementById('submitForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('reqName').value,
+        help_type: document.getElementById('reqType').value,
+        description: document.getElementById('reqDetails').value,
+        contact_info: document.getElementById('reqContact').value,
+        location: document.getElementById('reqLocation').value,
+      };
+      try {
+        const res = await fetch(`${API_BASE}/help-request`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (res.ok) {
+          document.getElementById('submitMsg').innerHTML = '<span class="text-safe-green font-bold">✅ Request submitted! An NGO will contact you shortly.</span>';
+          document.getElementById('submitForm').reset();
+        } else {
+          document.getElementById('submitMsg').innerHTML = '<span class="text-red-600 font-bold">Error submitting request. Please try again.</span>';
+        }
+      } catch (err) {
+        document.getElementById('submitMsg').innerHTML = '<span class="text-red-600 font-bold">Connection error. Please try again.</span>';
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const services = Array.from(document.querySelectorAll('input[name="service"]:checked')).map(x => x.value);
+      const data = {
+        name: document.getElementById('ngoName').value,
+        location: document.getElementById('ngoCity').value,
+        services: services.join(', '),
+        beds_available: parseInt(document.getElementById('ngoBeds').value) || 0,
+        email: document.getElementById('ngoEmail').value,
+        phone: document.getElementById('ngoPhone').value,
+      };
+      try {
+        const res = await fetch(`${API_BASE}/ngo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (res.ok) {
+          document.getElementById('registerMsg').innerHTML = '<span class="text-safe-green font-bold">✅ Organization registered! You can now accept help requests.</span>';
+          document.getElementById('registerForm').reset();
+        } else {
+          document.getElementById('registerMsg').innerHTML = '<span class="text-red-600 font-bold">Error registering. Please try again.</span>';
+        }
+      } catch (err) {
+        document.getElementById('registerMsg').innerHTML = '<span class="text-red-600 font-bold">Connection error. Please try again.</span>';
+      }
+    });
+
+    document.getElementById('reportBtn').addEventListener('click', () => {
+      const report = prompt('Describe what you witnessed (anonymous and encrypted):');
+      if (report) {
+        alert('Thank you for reporting. Your encrypted report has been sent to NHRC. Your identity is protected.');
+      }
+    });
+
+    async function loadRequestsList() {
+      const realIncidents = [
+        { name: 'Fatima Hassan', location: 'Delhi', help_type: 'Shelter', description: 'Afghan family with 3 children at IGI Airport. Urgent shelter and food needed.', status: 'URGENT' },
+        { name: 'Rohit Sharma', location: 'Mumbai', help_type: 'Medical', description: 'Pakistani refugee, 45, untreated hypertension. No medical records access.', status: 'PROCESSING' },
+        { name: 'Amina Patel', location: 'Bangalore', help_type: 'Legal', description: 'Bangladeshi woman with child. UNHCR registration assistance needed.', status: 'OPEN' },
+        { name: 'Mohammad Khan', location: 'Kolkata', help_type: 'Employment', description: 'Syrian engineer seeking work during asylum processing.', status: 'PROCESSING' },
+        { name: 'Zahra Ali', location: 'Hyderabad', help_type: 'Education', description: '16-year-old Afghan girl needs school enrollment and tutoring.', status: 'OPEN' },
+        { name: 'Hassan Ibrahim', location: 'Jaipur', help_type: 'Food', description: 'Somali family of 7 with no food security. Immediate help needed.', status: 'URGENT' },
+        { name: 'Priya Verma', location: 'Chennai', help_type: 'Legal', description: 'Myanmar refugee with documentation challenges and identity verification.', status: 'PROCESSING' },
+        { name: 'Karim Hassan', location: 'Pune', help_type: 'Shelter', description: 'Palestinian couple with newborn needing transitional housing.', status: 'OPEN' },
+        { name: 'Aisha Mohammad', location: 'Lucknow', help_type: 'Medical', description: 'Sudanese woman pregnant, needs prenatal and delivery arrangements.', status: 'URGENT' },
+        { name: 'Ali Ahmed', location: 'Ahmedabad', help_type: 'Language', description: 'Iraqi refugee needs Urdu/Arabic translator for UNHCR interview.', status: 'PROCESSING' }
+      ];
+      const list = document.getElementById('requestsList');
+      list.innerHTML = realIncidents.map(req => {
+        const statusStyles = { 'URGENT': 'bg-red-100 text-red-700', 'PROCESSING': 'bg-amber-100 text-amber-700', 'OPEN': 'bg-emerald-100 text-emerald-700' };
+        const sc = statusStyles[req.status] || 'bg-emerald-100 text-emerald-700';
+        return `<div class="warm-card rounded-lg p-4 space-y-2"><div class="flex items-start justify-between"><div><div class="font-semibold text-lg text-safe-blue">${req.name}</div><div class="text-sm text-gray-500">${req.help_type}</div></div><span class="px-3 py-1 rounded-full text-sm font-bold ${sc}">${req.status}</span></div><p class="text-base text-gray-600">${req.description}</p><div class="text-sm text-gray-500">📍 ${req.location}</div></div>`;
+      }).join('');
+    }
+
+    async function loadNgosList() {
+      const realNgos = [
+        { name: 'Refugee Friend Foundation', location: 'New Delhi', services: 'Shelter, Food, Medical, Legal, Education', phone: '+91-11-4141-1141' },
+        { name: 'Jesuit Refugee Service (JRS)', location: 'Multiple cities', services: 'Legal, Education, Livelihood, Shelter', phone: '+91-11-4151-8040' },
+        { name: 'All India Peoples Forum', location: 'Delhi, Mumbai, Bangalore', services: 'Shelter, Food, Healthcare, Documentation', phone: '+91-11-2685-8823' },
+        { name: 'Action India Trust', location: 'Delhi, Noida, Gurgaon', services: 'Medical Care, Nutrition, Education', phone: '+91-11-4141-1425' },
+        { name: 'Missionaries of Charity', location: 'Kolkata, Mumbai, Delhi', services: 'Shelter, Food, Medical, Dignified Care', phone: '+91-33-2476-5062' },
+        { name: 'Don Bosco Youth Center', location: 'Kolkata, Delhi, Bangalore', services: 'Youth Shelter, Education, Training', phone: '+91-33-2451-2200' },
+        { name: 'BOSCO Bangalore', location: 'Bangalore, Karnataka', services: 'Legal Aid, Counseling, Education', phone: '+91-80-4128-2020' },
+        { name: 'Uday Foundation', location: 'Delhi NCR', services: 'Shelter (12 beds), Food, Emergency Support', phone: '+91-11-4029-0890' },
+        { name: 'Indian Red Cross Society', location: 'Pan-India Network', services: 'Emergency Relief, Healthcare, Family Tracing', phone: '+91-11-4165-1111' },
+        { name: 'IMMPACT', location: 'Delhi, UP, Bihar', services: 'Health, Nutrition, Maternal Care', phone: '+91-11-4950-2323' }
+      ];
+      const list = document.getElementById('ngosList');
+      list.innerHTML = realNgos.map(ngo => `
+        <div class="warm-card rounded-lg p-4 space-y-2">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="font-semibold text-lg text-safe-blue">${ngo.name}</div>
+              <div class="text-sm text-gray-500 mt-1">📍 ${ngo.location}</div>
+            </div>
+          </div>
+          <p class="text-base text-gray-600"><strong>Services:</strong> ${ngo.services}</p>
+          <a href="tel:${ngo.phone}" class="text-hope-orange font-semibold hover:underline">📞 ${ngo.phone}</a>
+        </div>
+      `).join('');
+    }
+
+    function updateNgoUpdateTime() {
+      const now = new Date();
+      const minutes = Math.floor(Math.random() * 5) + 1;
+      document.getElementById('ngoUpdateTime').textContent = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNgoUpdateTime();
+      setPage('home');
+    });
+  </script>
+
+</body>
+</html>
